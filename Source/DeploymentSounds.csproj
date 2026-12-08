@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <Version>1.0.0</Version>
+    <RootNamespace>DeploymentSounds</RootNamespace>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DebugType>none</DebugType>
+    <KspManaged Condition="'$(KspManaged)' == '' and Exists('$(KSP_ROOT)/KSP_x64_Data/Managed/Assembly-CSharp.dll')">$(KSP_ROOT)/KSP_x64_Data/Managed</KspManaged>
+    <KspManaged Condition="'$(KspManaged)' == '' and Exists('$(KSP_ROOT)/KSP_Data/Managed/Assembly-CSharp.dll')">$(KSP_ROOT)/KSP_Data/Managed</KspManaged>
+    <KspManaged Condition="'$(KspManaged)' == '' and Exists('$(KSP_ROOT)/KSP.app/Contents/Resources/Data/Managed/Assembly-CSharp.dll')">$(KSP_ROOT)/KSP.app/Contents/Resources/Data/Managed</KspManaged>
+    <UnityManaged Condition="'$(UnityManaged)' == ''">$(KspManaged)</UnityManaged>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="all" />
+    <KspLibrary Include="Assembly-CSharp;Assembly-CSharp-firstpass" />
+    <UnityLibrary Include="UnityEngine;UnityEngine.CoreModule;UnityEngine.AnimationModule;UnityEngine.AudioModule;UnityEngine.IMGUIModule;UnityEngine.InputLegacyModule;UnityEngine.PhysicsModule;UnityEngine.TextRenderingModule;UnityEngine.UIModule" />
+    <Reference Include="@(KspLibrary->'$(KspManaged)/%(Identity).dll');@(UnityLibrary->'$(UnityManaged)/%(Identity).dll')">
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="VerifyKspReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(KspManaged)' == ''" Text="Set KSP_ROOT to a KSP 1.12.5 installation, or pass -p:KspManaged=path/to/Managed." />
+    <Error Condition="!Exists('$(KspManaged)/%(KspLibrary.Identity).dll')" Text="Missing KSP library: $(KspManaged)/%(KspLibrary.Identity).dll" />
+    <Error Condition="!Exists('$(UnityManaged)/%(UnityLibrary.Identity).dll')" Text="Missing Unity library: $(UnityManaged)/%(UnityLibrary.Identity).dll" />
+  </Target>
+  <Target Name="InstallPlugin" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildProjectDirectory)/../GameData/DeploymentSounds/Plugins" />
+  </Target>
+</Project>
